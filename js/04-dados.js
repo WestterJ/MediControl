@@ -6,11 +6,7 @@ function loadLocalData() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
-      state.medicamentos = parsed.medicamentos || [];
-      state.rotinas = parsed.rotinas || [];
-      state.historico = parsed.historico || [];
-      state.historicosMedicamentos = parsed.historicosMedicamentos || [];
-      state.receitas = parsed.receitas || [];
+      LISTAS_ESTADO.forEach(k => { state[k] = parsed[k] || []; });
       state.removidos = parsed.removidos || {};
     }
   } catch(e) {}
@@ -35,11 +31,7 @@ $('#file-input-json').onchange = e => {
     try {
       const parsed = JSON.parse(evt.target.result);
       if (parsed.medicamentos || parsed.rotinas) {
-        state.medicamentos = parsed.medicamentos || [];
-        state.rotinas = parsed.rotinas || [];
-        state.historico = parsed.historico || [];
-        state.historicosMedicamentos = parsed.historicosMedicamentos || [];
-        state.receitas = parsed.receitas || [];
+        LISTAS_ESTADO.forEach(k => { state[k] = parsed[k] || []; });
         saveCloud(); refreshAll(); showToast("Backup importado!");
       }
     } catch(err) { showToast("Arquivo inválido."); }
@@ -50,7 +42,7 @@ $('#file-input-json').onchange = e => {
 
 $('#btn-resetar').onclick = () => {
   customConfirm('Apagar Dados', 'Apagar todos os medicamentos e rotinas? Esta ação não tem volta.', () => {
-    state = { medicamentos: [], rotinas: [], historico: [], historicosMedicamentos: [], receitas: [] };
+    state = Object.fromEntries(LISTAS_ESTADO.map(k => [k, []]));
     saveCloud(); refreshAll(); showToast("Todos os dados apagados.");
   });
 };

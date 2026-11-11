@@ -34,6 +34,7 @@ $('#btn-nova-rotina').onclick = () => {
   $('#rotina-id').value = ''; 
   populateMedSelect();
   $('#rotina-horario').value = '08:00';
+  $('#rotina-qtd').value = '1';
   $('#rotina-dataInicio').value = getHojeStr();
   $('#rotina-dataFim').value = '';
   $('#rotina-intervalo').value = '';
@@ -50,6 +51,7 @@ window.editarRotina = id => {
   populateMedSelect();
   $('#rotina-medId').value = r.medId;
   $('#rotina-horario').value = r.horario;
+  $('#rotina-qtd').value = r.qtdPorDose || 1;
   $('#rotina-dataInicio').value = r.dataInicio;
   $('#rotina-dataFim').value = r.dataFim || '';
   $('#rotina-intervalo').value = r.intervalo || '';
@@ -82,7 +84,12 @@ $('#form-rotina').onsubmit = e => {
     const max = freq === 'horas' ? 72 : 365;
     if (!Number.isInteger(intervalo) || intervalo < 1 || intervalo > max) { showToast(`Informe um intervalo entre 1 e ${max}.`); return; }
   }
+  const antiga = state.rotinas.find(x => x.id === id) || {};
+  const qtdPorDose = Number($('#rotina-qtd').value);
+  if (!(qtdPorDose > 0)) { showToast('Informe a quantidade por dose (maior que zero).'); return; }
   const payload = {
+    ...antiga,
+    qtdPorDose,
     updatedAt: new Date().toISOString(),
     id: id || novoId('r'),
     medId: $('#rotina-medId').value,

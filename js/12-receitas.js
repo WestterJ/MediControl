@@ -3,10 +3,8 @@
 // state.receitas = [{id, data, paciente, medico, crm, hospital, tipo, observacoes, updatedAt,
 //                    itens:[{id, nome, dosagem, quantidade, posologia, dias, medId}]}]  (medId = medicamento do app, opcional)
 const receitaModal = $('#modal-receita');
-const normTexto = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 const listaReceitas = () => state.receitas || (state.receitas = []);
 
-function adicionarDias(dataStr, n) { const d = new Date(dataStr + 'T00:00:00'); d.setDate(d.getDate() + n); return dataLocalStr(d); }
 
 function statusTratamento(r, it) {
   const dias = Number(it.dias);

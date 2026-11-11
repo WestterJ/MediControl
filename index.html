@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
-<meta name="description" content="MediControl v3.1.0: medicamentos, rotinas, histórico de tratamentos e leitura de receitas por IA.">
+<meta name="description" content="MediControl v3.2.0: medicamentos, rotinas, histórico de tratamentos e leitura de receitas por IA.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-<title>MediControl v3.1.0 — Medicamentos & Rotinas</title>
+<title>MediControl v3.2.0 — Medicamentos & Rotinas</title>
 <script src="./supabase-config.js"></script>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -51,6 +51,7 @@
       <p class="sidebar-group">Cadastros</p>
       <button type="button" class="nav-item" data-modulo="medicamentos"><span class="nav-ico" aria-hidden="true">💊</span>Medicamentos</button>
       <button type="button" class="nav-item" data-modulo="receitas"><span class="nav-ico" aria-hidden="true">🧾</span>Receitas</button>
+      <button type="button" class="nav-item" data-modulo="compras"><span class="nav-ico" aria-hidden="true">🛒</span>Estoque e compras</button>
       <button type="button" class="nav-item" data-modulo="historico"><span class="nav-ico" aria-hidden="true">📋</span>Histórico</button>
       <p class="sidebar-group">Sistema</p>
       <button type="button" class="nav-item" data-modulo="config"><span class="nav-ico" aria-hidden="true">⚙️</span>Nuvem e configurações</button>
@@ -72,6 +73,7 @@
   <!-- MODULO: INÍCIO (DASHBOARD) -->
   <div id="view-inicio" class="space-y-6">
     <div id="inicio-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    <section id="inicio-compras" class="hidden glass-card rounded-2xl p-5 shadow-sm border-t-4 border-t-amber-500 space-y-3"></section>
     
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <!-- HOJE -->
@@ -223,6 +225,55 @@
     </section>
   </div>
 
+  <div id="view-compras" class="hidden space-y-4">
+    <div class="flex gap-2 overflow-x-auto pb-1">
+      <button type="button" class="subtab active" data-ctab="previsao">Previsão de compra</button>
+      <button type="button" class="subtab" data-ctab="notas">Notas e compras</button>
+      <button type="button" class="subtab" data-ctab="cadastros">Cadastros</button>
+    </div>
+    <section id="ctab-previsao" class="glass-card rounded-2xl p-5 shadow-sm border-t-4 border-t-amber-500 space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div><h2 class="text-lg font-bold text-slate-800">🛒 Previsão de compra</h2><p class="text-sm text-slate-500">Quanto falta para acabar cada medicamento e até quando comprar.</p></div>
+        <label class="text-xs font-semibold text-slate-600">Mostrar<select id="prev-filtro" class="mt-1 block px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal"><option value="todos">Todos</option><option value="semana">Atrasados e esta semana</option><option value="proxima">Próxima semana</option><option value="sem">Sem estoque informado</option></select></label>
+      </div>
+      <div id="compras-previsao" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+      <p class="text-xs text-slate-500">O estoque é calculado com as compras e contagens, descontando as doses previstas nas rotinas (vezes a quantidade por dose). A compra é sugerida alguns dias antes de acabar: 3 por padrão, ajustável no cadastro de cada medicamento.</p>
+    </section>
+    <section id="ctab-notas" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5 shadow-sm border-t-4 border-t-teal-500 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="text-lg font-bold text-slate-800">🧾 Notas e compras</h2><p class="text-sm text-slate-500">Cada compra soma comprimidos ao estoque e guarda o último valor pago e a farmácia.</p></div><button id="btn-nova-compra" type="button" class="px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-sm font-semibold">➕ Nova compra / nota</button></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label class="text-xs font-semibold text-slate-600">Buscar<input id="nf-busca" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal" placeholder="Farmácia, medicamento, nota…"></label>
+          <label class="text-xs font-semibold text-slate-600">Data inicial<input id="nf-de" type="date" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal"></label>
+          <label class="text-xs font-semibold text-slate-600">Data final<input id="nf-ate" type="date" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal"></label>
+        </div>
+        <div class="flex items-center gap-3"><button id="btn-nf-limpar" type="button" class="px-3 py-2 border border-slate-300 rounded-lg text-sm font-semibold">Limpar filtros</button><p id="nf-resultados" class="text-xs text-slate-500"></p></div>
+        <div id="compras-lista" class="space-y-3"></div>
+      </div>
+      <div class="glass-card rounded-2xl p-5 shadow-sm space-y-2"><h3 class="font-bold text-slate-800">📏 Contagens de estoque (últimas 10)</h3><ul id="ajustes-lista"></ul></div>
+    </section>
+    <section id="ctab-cadastros" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5 shadow-sm border-t-4 border-t-violet-500 space-y-3">
+        <h2 class="text-lg font-bold text-slate-800">🔗 Equivalência: nome na nota → medicamento</h2>
+        <p class="text-sm text-slate-500">Ao salvar uma compra, a descrição da nota fica ligada ao medicamento e é reconhecida nas próximas notas (por farmácia ou em qualquer uma).</p>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+          <label class="text-xs font-semibold text-slate-600 sm:col-span-2">Descrição na nota<input id="eq-desc" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal" placeholder="Como está impresso na nota"></label>
+          <label class="text-xs font-semibold text-slate-600">Farmácia (opcional)<input id="eq-farm" list="cp-farmacias-lista" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal"></label>
+          <label class="text-xs font-semibold text-slate-600">Medicamento<select id="eq-med" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal"></select></label>
+        </div>
+        <button id="btn-eq-add" type="button" class="px-4 py-2 bg-violet-700 hover:bg-violet-800 text-white rounded-lg text-sm font-semibold">Adicionar equivalência</button>
+        <div class="overflow-x-auto"><table class="w-full text-sm text-left min-w-[520px]"><thead class="text-xs uppercase text-slate-500"><tr><th class="pr-3 pb-2">Na nota</th><th class="pr-3 pb-2">Farmácia</th><th class="pr-3 pb-2">Medicamento</th><th class="pb-2"></th></tr></thead><tbody id="tabela-eq-body"></tbody></table></div>
+      </div>
+      <div class="glass-card rounded-2xl p-5 shadow-sm border-t-4 border-t-sky-500 space-y-3">
+        <h2 class="text-lg font-bold text-slate-800">🏪 Farmácias</h2>
+        <p class="text-sm text-slate-500">Nome como aparece na nota, nome amigável e sigla (a sigla aparece na tela inicial).</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="fm-nome" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal" placeholder="Nome na nota"><input id="fm-apelido" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal" placeholder="Nome amigável"><input id="fm-sigla" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal" placeholder="Sigla"></div>
+        <button id="btn-fm-add" type="button" class="px-4 py-2 bg-sky-700 hover:bg-sky-800 text-white rounded-lg text-sm font-semibold">Adicionar farmácia</button>
+        <div class="overflow-x-auto"><table class="w-full text-sm text-left min-w-[520px]"><thead class="text-xs uppercase text-slate-500"><tr><th class="pr-3 pb-2">Na nota</th><th class="pr-3 pb-2">Nome amigável</th><th class="pr-3 pb-2">Sigla</th><th class="pb-2"></th></tr></thead><tbody id="tabela-fm-body"></tbody></table></div>
+      </div>
+    </section>
+  </div>
+
   <div id="view-config" class="hidden space-y-6 max-w-3xl mx-auto">
     <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
       <h2 class="text-lg font-bold text-slate-800 mb-1">☁️ Sincronização automática na nuvem</h2>
@@ -310,6 +361,10 @@
       <label class="block text-sm font-semibold text-slate-700 mb-1">Observações (Opcional)</label>
       <textarea id="med-obs" rows="2" placeholder="Ex: Tomar após o café da manhã" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none"></textarea>
     </div>
+    <div>
+      <label class="block text-sm font-semibold text-slate-700 mb-1">Comprar com quantos dias de antecedência? (Opcional)</label>
+      <input type="number" id="med-antecedencia" min="0" max="60" step="1" inputmode="numeric" placeholder="Padrão: 3 dias antes de acabar" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none">
+    </div>
     <div class="flex justify-end gap-3 pt-3 border-t">
       <button type="button" id="modal-med-cancel" class="px-4 py-2 border text-slate-700 rounded-lg text-sm font-medium">Cancelar</button>
       <button type="submit" class="px-4 py-2 bg-teal-600 text-white font-bold rounded-lg text-sm shadow hover:bg-teal-700">Salvar</button>
@@ -351,6 +406,11 @@
         <option value="dias">A cada X dias</option>
         <option value="horas">A cada X horas</option>
       </select>
+    </div>
+    <div>
+      <label class="block text-sm font-semibold text-slate-700 mb-1">Quantidade por dose (comprimidos/unidades)</label>
+      <input type="number" id="rotina-qtd" min="0.25" step="0.25" value="1" required inputmode="decimal" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+      <p class="text-xs text-slate-500 mt-1">Usada no cálculo do estoque. Ex.: 0,5 = meio comprimido; 2 = dois comprimidos.</p>
     </div>
     <div id="rotina-intervalo-box" class="hidden">
       <label id="rotina-intervalo-label" class="block text-sm font-semibold text-slate-700 mb-1">Intervalo</label>
@@ -406,6 +466,39 @@
   </form>
 </dialog>
 
+<dialog id="modal-compra" class="rounded-2xl p-0 w-full max-w-2xl shadow-2xl backdrop:bg-slate-900/50">
+  <div class="bg-teal-700 text-white px-6 py-4 flex justify-between items-center"><h3 id="modal-compra-title" class="font-bold text-lg">Nova compra / nota</h3><button id="modal-compra-close" type="button" class="text-white font-bold text-xl" aria-label="Fechar">×</button></div>
+  <form id="form-compra" class="p-5 md:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+    <input type="hidden" id="cp-id">
+    <div class="rounded-xl border border-teal-200 bg-teal-50 p-3 space-y-2">
+      <label class="block text-sm font-semibold text-teal-900">Ler nota com IA (foto do cupom ou da nota)<input id="cp-arquivo" type="file" accept="image/*" class="mt-2 block w-full text-sm text-slate-700"></label>
+      <div class="flex flex-wrap gap-2"><button id="btn-cp-ler-ia" type="button" class="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-semibold disabled:opacity-60">✨ Ler nota por IA e preencher</button><button id="btn-cp-cancelar-ia" type="button" class="hidden px-4 py-2 border border-teal-300 text-teal-800 rounded-lg text-sm font-semibold">Cancelar</button></div>
+      <p id="cp-ia-status" class="text-xs text-slate-600" aria-live="polite"></p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <label class="text-sm font-semibold text-slate-700">Data da compra<input id="cp-data" type="date" required class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal"></label>
+      <label class="text-sm font-semibold text-slate-700">Farmácia<input id="cp-farmacia" list="cp-farmacias-lista" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal" placeholder="Nome da farmácia"><datalist id="cp-farmacias-lista"></datalist></label>
+      <label class="text-sm font-semibold text-slate-700">Nº da nota (opcional)<input id="cp-numero" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal"></label>
+      <label class="text-sm font-semibold text-slate-700">Valor total (opcional)<input id="cp-total" type="number" min="0" step="0.01" inputmode="decimal" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal" placeholder="Soma dos itens se vazio"></label>
+    </div>
+    <div class="space-y-2"><div class="flex justify-between items-center"><h4 class="text-sm font-bold text-slate-800">Itens da compra</h4><button id="btn-cp-add-item" type="button" class="px-3 py-1.5 border border-teal-300 text-teal-800 rounded-lg text-xs font-semibold">➕ Adicionar item</button></div><div id="cp-itens" class="space-y-3"></div></div>
+    <label class="block text-sm font-semibold text-slate-700">Observações<textarea id="cp-obs" rows="2" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal"></textarea></label>
+    <div class="flex justify-end gap-2 pt-2"><button id="modal-compra-cancel" type="button" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-semibold">Cancelar</button><button type="submit" class="px-5 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-semibold">Salvar compra</button></div>
+  </form>
+</dialog>
+
+<dialog id="modal-ajuste" class="rounded-2xl p-0 w-full max-w-md shadow-2xl backdrop:bg-slate-900/50">
+  <div class="bg-slate-700 text-white px-6 py-4 flex justify-between items-center"><h3 class="font-bold text-lg">Contar estoque</h3><button id="modal-ajuste-close" type="button" class="text-white font-bold text-xl" aria-label="Fechar">×</button></div>
+  <form id="form-ajuste" class="p-6 space-y-3">
+    <p class="text-sm text-slate-600">Conte quantos comprimidos/unidades você tem agora. O cálculo passa a partir desta contagem.</p>
+    <label class="block text-sm font-semibold text-slate-700">Medicamento<select id="aj-med" required class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal"></select></label>
+    <div class="grid grid-cols-2 gap-3"><label class="text-sm font-semibold text-slate-700">Data<input id="aj-data" type="date" required class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal"></label><label class="text-sm font-semibold text-slate-700">Hora<input id="aj-hora" type="time" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal"></label></div>
+    <label class="block text-sm font-semibold text-slate-700">Quantidade contada<input id="aj-qtd" type="number" min="0" step="any" inputmode="decimal" required class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal" placeholder="Ex.: 18"></label>
+    <label class="block text-sm font-semibold text-slate-700">Observação (opcional)<input id="aj-obs" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg font-normal"></label>
+    <div class="flex justify-end gap-2 pt-2"><button id="modal-ajuste-cancel" type="button" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-semibold">Cancelar</button><button type="submit" class="px-5 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-semibold">Salvar contagem</button></div>
+  </form>
+</dialog>
+
 <dialog id="modal-historico" class="rounded-2xl p-0 w-full max-w-2xl shadow-2xl backdrop:bg-slate-900/50">
   <div class="bg-violet-700 text-white px-6 py-4 flex justify-between items-center"><h3 id="modal-historico-title" class="font-bold text-lg">Novo histórico de medicamento</h3><button id="modal-historico-close" type="button" class="text-white font-bold text-xl">×</button></div>
   <form id="form-historico" class="p-5 md:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
@@ -443,7 +536,9 @@
 <script src="./js/10-historico.js"></script>
 <script src="./js/11-receita-ia.js"></script>
 <script src="./js/12-receitas.js"></script>
-<script src="./js/13-navegacao.js"></script>
+<script src="./js/13-estoque.js"></script>
+<script src="./js/14-compras.js"></script>
+<script src="./js/15-navegacao.js"></script>
 <script src="./js/pwa.js"></script>
 <script src="./js/99-main.js"></script>
 </body>

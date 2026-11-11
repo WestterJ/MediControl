@@ -80,6 +80,7 @@ function refreshDashboard() {
   renderDayList('lista-hoje', hojeStr, true);
   renderDayList('lista-amanha', amanhaStr, false);
   renderKpis();
+  renderComprasInicio();
 
   // Grid da Semana (Próximos 7 dias)
   const grid = $('#grid-semana');

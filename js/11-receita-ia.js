@@ -37,15 +37,16 @@ async function reduzirImagemReceita(file) {
   return await new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => erro(new Error('Não foi possível ler a imagem.')); r.readAsDataURL(blob); });
 }
 
-async function chamarIAReceita(file, signal) {
+// Motor genérico: cfg = {prompt, schema, pedido, normalizar}. Usado pela receita e pela nota fiscal.
+async function chamarIA(file, signal, cfg) {
   const b64 = await reduzirImagemReceita(file);
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (!session) throw new Error('Sessão expirada. Entre novamente na sua conta.');
   const payload = {
     modo: RECEITA_IA_MODO,
-    systemInstruction: { parts: [{ text: RECEITA_PROMPT }] },
-    contents: [{ role: 'user', parts: [{ text: 'Leia a receita e extraia os medicamentos e os dados legíveis.' }, { inlineData: { mimeType: 'image/jpeg', data: b64 } }] }],
-    generationConfig: { responseMimeType: 'application/json', responseSchema: RECEITA_SCHEMA }
+    systemInstruction: { parts: [{ text: cfg.prompt }] },
+    contents: [{ role: 'user', parts: [{ text: cfg.pedido }, { inlineData: { mimeType: 'image/jpeg', data: b64 } }] }],
+    generationConfig: { responseMimeType: 'application/json', responseSchema: cfg.schema }
   };
   const resp = await fetch(supabaseConfig.url.replace(/\/$/, '') + '/functions/v1/dynamic-service', {
     method: 'POST', signal, body: JSON.stringify(payload),
@@ -60,6 +61,10 @@ async function chamarIAReceita(file, signal) {
   let x;
   try { x = JSON.parse(texto.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim()); }
   catch (_) { throw new Error('A resposta da IA veio incompleta. Tente de novo ou preencha manualmente.'); }
+  return cfg.normalizar(x);
+}
+
+function normalizarReceita(x) {
   const t = k => String(x[k] || '').trim();
   const itens = (Array.isArray(x.itens) ? x.itens : []).filter(i => i && String(i.nome || '').trim()).map(i => ({
     nome: String(i.nome).trim(), dosagem: String(i.dosagem || '').trim(), quantidade: String(i.quantidade || '').trim(),
@@ -68,26 +73,27 @@ async function chamarIAReceita(file, signal) {
   if (!itens.length) throw new Error('Não identifiquei medicamentos com segurança. Confira se a receita está nítida e legível.');
   return { itens, data: /^\d{4}-\d{2}-\d{2}$/.test(t('data')) ? t('data') : '', paciente: t('paciente'), medico: t('medico'), crm: t('crm'), hospital: t('hospital'), observacoes: t('observacoes') };
 }
+const chamarIAReceita = (file, signal) => chamarIA(file, signal, { prompt: RECEITA_PROMPT, schema: RECEITA_SCHEMA, pedido: 'Leia a receita e extraia os medicamentos e os dados legíveis.', normalizar: normalizarReceita });
 
 // Controla botão, contagem em segundos, Cancelar e mensagens. Usado pelo cadastro de receitas e pelo histórico de medicamentos.
-async function iniciarLeituraIA({ arquivo, botao, cancelar, status, aoConcluir }) {
-  if (!arquivo) { status.textContent = 'Selecione uma foto ou imagem da receita primeiro.'; return; }
+async function iniciarLeituraIA({ arquivo, botao, cancelar, status, aoConcluir, leitor = chamarIAReceita, rotulo = 'receita' }) {
+  if (!arquivo) { status.textContent = `Selecione uma foto ou imagem da ${rotulo} primeiro.`; return; }
   if (!supabaseClient || !supabaseUser) { status.textContent = 'Entre na sua conta para usar a leitura por IA.'; return; }
   if (!['image/jpeg', 'image/png', 'image/webp'].includes((arquivo.type || '').toLowerCase())) { status.textContent = 'Formato não suportado. Escolha uma imagem JPG, PNG ou WEBP.'; return; }
   const ctrl = new AbortController();
   let seg = 0, motivo = '';
   botao.disabled = true; cancelar.classList.remove('hidden');
   cancelar.onclick = () => { motivo = 'cancelado'; ctrl.abort(); };
-  const mostrar = () => { status.textContent = seg < 15 ? `Lendo a receita… ${seg} s` : `Ainda lendo… ${seg} s. A IA está lenta; você pode cancelar e tentar de novo.`; };
+  const mostrar = () => { status.textContent = seg < 15 ? `Lendo a ${rotulo}… ${seg} s` : `Ainda lendo… ${seg} s. A IA está lenta; você pode cancelar e tentar de novo.`; };
   mostrar();
   const timer = setInterval(() => { seg++; if (seg >= RECEITA_IA_LIMITE_S) { motivo = 'tempo'; ctrl.abort(); } mostrar(); }, 1000);
   try {
-    const x = await chamarIAReceita(arquivo, ctrl.signal);
+    const x = await leitor(arquivo, ctrl.signal);
     aoConcluir(x);
-    status.textContent = `Leitura concluída em ${seg} s: ${x.itens.length} medicamento(s). Confira tudo antes de salvar.`;
+    status.textContent = `Leitura concluída em ${seg} s: ${x.itens.length} item(ns). Confira tudo antes de salvar.`;
   } catch (err) {
     if (err && err.name === 'AbortError') status.textContent = motivo === 'tempo' ? `Passou de ${RECEITA_IA_LIMITE_S} s e a leitura foi cancelada. Tente de novo (a segunda tentativa costuma ser mais rápida) ou preencha manualmente.` : 'Leitura cancelada.';
-    else { console.error('MediControl IA receita:', err); status.textContent = 'Não foi possível ler a receita: ' + (err.message || String(err)); }
+    else { console.error('MediControl IA receita:', err); status.textContent = `Não foi possível ler a ${rotulo}: ` + (err.message || String(err)); }
   } finally { clearInterval(timer); botao.disabled = false; cancelar.classList.add('hidden'); }
 }
 

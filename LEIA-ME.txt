@@ -1,10 +1,21 @@
-MEDICONTROL v3.1.0 - Controle de medicamentos (PWA)
+MEDICONTROL v3.2.0 - Controle de medicamentos (PWA)
 
 ARQUIVOS
 - index.html, css/app.css e js/*.js (módulos numerados): aplicativo. Mapa completo em ARQUITETURA.md.
 - sw.js e manifest.webmanifest: PWA. supabase-config.js: URL e chave PÚBLICA do Supabase (é seu; não vem neste pacote).
 - Supabase_MediControl_v2_setup.sql: cria a tabela medication_data com RLS.
 - scripts/verificar.py: verificação rápida antes de publicar (python3 scripts/verificar.py .).
+
+MUDANÇAS DA v3.2.0
+- Novo módulo "Estoque e compras" (menu lateral), com três abas:
+  1) Previsão de compra: por medicamento, estoque atual, data em que acaba, dias restantes, data limite de compra (3 dias antes, ajustável no cadastro do medicamento), último valor pago e farmácia.
+  2) Notas e compras: cadastro da compra/nota (data, farmácia, nº, itens com descrição da nota, embalagens x comprimidos, valor), leitura da nota por IA e contagens de estoque.
+  3) Cadastros: tabela de equivalência "nome na nota -> medicamento" (por farmácia ou geral, aprendida ao salvar) e farmácias (nome na nota, nome amigável, sigla).
+- Tela inicial: "Medicamentos a comprar" nesta semana (inclui atrasados) e na próxima, com botão Detalhes. Semana = domingo a sábado.
+- Rotina ganhou "Quantidade por dose" (ex.: 0,5 comprimido) e o medicamento ganhou "Comprar com quantos dias de antecedência".
+- Como o estoque é calculado: compras e contagens menos as doses previstas nas rotinas. Para medicamentos que você já usa, faça uma "Contar estoque" uma vez para começar.
+- Interpretação do pedido: "3x antes do término" foi tratado como 3 dias de antecedência.
+- Sem alteração de tabela no Supabase (tudo dentro do JSON de medication_data). Apague do repositório o arquivo antigo js/13-navegacao.js (agora é js/15-navegacao.js).
 
 MUDANÇAS DA v3.1.0
 - Novo módulo "Receitas" (menu lateral): cadastro de receita com médico, CRM, clínica, tipo e vários medicamentos (dose, quantidade, posologia, dias), vínculo com os medicamentos do app, status do tratamento (em andamento / concluído), filtros e histórico de medicamentos receitados.

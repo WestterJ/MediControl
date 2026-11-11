@@ -81,3 +81,7 @@ body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: #f0fdfa; 
 .kpi-sub { font-size:.75rem; color:#64748b; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .kpi-alerta { border-color:#fca5a5; background:#fef2f2; }
 .kpi-alerta .kpi-value { color:#b91c1c; }
+
+/* ---- Abas internas (Estoque e compras) ---- */
+.subtab { padding:.5rem .9rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-size:.85rem; font-weight:600; white-space:nowrap; cursor:pointer; }
+.subtab.active { background:#0f766e; border-color:#0f766e; color:#fff; }

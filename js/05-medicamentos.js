@@ -5,7 +5,7 @@ const modalMed = $('#modal-med');
 $('#btn-novo-med').onclick = () => {
   $('#modal-med-title').textContent = "Novo Medicamento";
   $('#med-id').value = ''; $('#med-nome').value = '';
-  $('#med-dosagem').value = ''; $('#med-obs').value = '';
+  $('#med-dosagem').value = ''; $('#med-obs').value = ''; $('#med-antecedencia').value = '';
   modalMed.showModal();
 };
 
@@ -14,7 +14,7 @@ window.editarMed = id => {
   if(!m) return;
   $('#modal-med-title').textContent = "Editar Medicamento";
   $('#med-id').value = m.id; $('#med-nome').value = m.nome;
-  $('#med-dosagem').value = m.dosagem; $('#med-obs').value = m.obs || '';
+  $('#med-dosagem').value = m.dosagem; $('#med-obs').value = m.obs || ''; $('#med-antecedencia').value = m.diasAntecedencia != null ? m.diasAntecedencia : '';
   modalMed.showModal();
 };
 
@@ -35,7 +35,11 @@ $('#modal-med-cancel').onclick = () => modalMed.close();
 $('#form-med').onsubmit = e => {
   e.preventDefault();
   const id = $('#med-id').value;
+  const antigo = state.medicamentos.find(x => x.id === id) || {};
+  const ant = parseInt($('#med-antecedencia').value, 10);
   const payload = {
+    ...antigo,
+    diasAntecedencia: Number.isInteger(ant) && ant >= 0 ? ant : null,
     updatedAt: new Date().toISOString(),
     id: id || novoId('m'),
     nome: $('#med-nome').value.trim(),

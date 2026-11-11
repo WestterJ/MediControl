@@ -54,13 +54,17 @@ $('#modal-confirm-ok').onclick = () => {
 };
 
 // ESTADO DA APLICAÇÃO
-let state = {
-  medicamentos: [], // {id, nome, dosagem, obs}
-  rotinas: [],      // {id, medId, horario, frequencia, dataInicio, dataFim, diaSemana, intervalo}
-  historico: [],    // {id, rotinaId, data, horaTomado}
-  historicosMedicamentos: [], // registros de medicamentos receitados/tomados eventualmente
-  receitas: [] // {id, data, paciente, medico, crm, hospital, tipo, observacoes, itens:[{id, nome, dosagem, quantidade, posologia, dias, medId}]}
-};
+// Listas sincronizadas do estado. Acrescente AQUI toda chave nova: merge, carga local, backup e reset usam esta lista.
+//   medicamentos [{id, nome, dosagem, obs, diasAntecedencia?}]   rotinas [{id, medId, horario, frequencia, dataInicio, dataFim, diaSemana, intervalo, qtdPorDose}]
+//   historico [{id, rotinaId, data, horaTomado}]   historicosMedicamentos (formulário antigo)   receitas [{id, data, paciente, medico, crm, hospital, tipo, itens:[...]}]
+//   compras [{id, data, farmacia, numero, total, obs, itens:[{id, descricaoNF, medId, emb, porEmb, qtd, valor}]}]   ajustesEstoque [{id, medId, data, hora, qtd, obs}]
+//   equivalenciasNF [{id, descricao, chave, farmacia, farmaciaChave, medId}]   farmacias [{id, nome, apelido, sigla}]
+const LISTAS_ESTADO = ['medicamentos', 'rotinas', 'historico', 'historicosMedicamentos', 'receitas', 'compras', 'ajustesEstoque', 'equivalenciasNF', 'farmacias'];
+let state = Object.fromEntries(LISTAS_ESTADO.map(k => [k, []]));
+
+// Texto sem acento/maiúsculas, para comparar nomes (medicamentos, notas, farmácias).
+const normTexto = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+function adicionarDias(dataStr, n) { const d = new Date(dataStr + 'T00:00:00'); d.setDate(d.getDate() + n); return dataLocalStr(d); }
 
 const STORAGE_KEY = 'med_control_cloud_api_v1';
 let cloudProvider = localStorage.getItem('med_cloud_provider') === 'supabase' ? 'supabase' : 'local';
