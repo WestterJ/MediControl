@@ -1,69 +1,80 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-app="medi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
-<meta name="description" content="MediControl v3.2.0: medicamentos, rotinas, histórico de tratamentos e leitura de receitas por IA.">
+<meta name="theme-color" content="#003a70">
+<meta name="description" content="MediControl v3.3.0: medicamentos, rotinas, histórico de tratamentos e leitura de receitas por IA.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-<title>MediControl v3.2.0 — Medicamentos & Rotinas</title>
+<title>MediControl v3.3.0 — Medicamentos & Rotinas</title>
 <script src="./supabase-config.js"></script>
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>/* tema antes de pintar: claro, escuro ou automático; html.is-dark guia as cores do Tailwind */
+(function(){const r=document.documentElement;let t=null;try{t=localStorage.getItem('core.theme')}catch(e){}if(t==='dark'||t==='light')r.setAttribute('data-theme',t);
+const mq=matchMedia('(prefers-color-scheme: dark)');const up=()=>{const a=r.getAttribute('data-theme');r.classList.toggle('is-dark',a?a==='dark':mq.matches)};up();mq.addEventListener('change',up);window.__mcTheme=up})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../core/css/tokens.css?v=1.0.1">
+<link rel="stylesheet" href="../core/css/components.css?v=1.0.1">
+<link rel="stylesheet" href="./css/tw.css?v=3.3.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<link rel="stylesheet" href="./css/app.css">
+<link rel="stylesheet" href="./css/app.css?v=3.3.0">
 </head>
-<body class="min-h-screen auth-locked">
-<div id="auth-gate" class="fixed inset-0 z-[1000] items-center justify-center p-4 bg-slate-100/95 overflow-y-auto" role="main" aria-labelledby="auth-title">
-  <section class="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden my-auto">
-    <div class="bg-teal-800 text-white px-6 py-5 border-b-4 border-teal-400">
-      <div class="text-3xl mb-2">💊</div><h1 id="auth-title" class="text-xl font-bold">MediControl</h1>
-      <p class="text-sm text-teal-100 mt-1">Medicamentos, rotinas e histórico de tratamentos</p>
-      <p class="text-xs text-teal-100 mt-2">Versão <span data-app-version></span> · PWA</p>
-    </div>
-    <div class="p-6 space-y-4">
-      <div id="auth-normal-fields" class="space-y-3">
-        <label class="block"><span class="block text-xs font-semibold text-slate-600 mb-1">E-mail</span><input id="auth-email" class="auth-field" type="email" autocomplete="username" placeholder="voce@exemplo.com"></label>
-        <label class="block"><span class="block text-xs font-semibold text-slate-600 mb-1">Senha</span><input id="auth-password" class="auth-field" type="password" autocomplete="current-password" placeholder="Sua senha"></label>
-        <button id="auth-login" type="button" class="auth-btn w-full bg-teal-700 hover:bg-teal-800 text-white">Entrar</button>
-        <button id="auth-google" type="button" class="auth-btn w-full border border-slate-300 bg-white text-slate-800 hover:bg-slate-50">🌐 Continuar com Google</button>
-        <div class="grid grid-cols-2 gap-2"><button id="auth-signup" type="button" class="auth-btn border border-emerald-600 text-emerald-800 hover:bg-emerald-50">Criar conta</button><button id="auth-forgot" type="button" class="auth-btn border border-slate-300 text-slate-700 hover:bg-slate-50">Esqueci a senha</button></div>
-      </div>
-      <div id="auth-recovery-fields" class="hidden space-y-3">
-        <h2 class="font-bold text-slate-800">Definir nova senha</h2><label class="block"><span class="block text-xs font-semibold text-slate-600 mb-1">Nova senha (mínimo 8 caracteres)</span><input id="auth-new-password" class="auth-field" type="password" autocomplete="new-password" minlength="8"></label>
-        <button id="auth-update-password" type="button" class="auth-btn w-full bg-teal-700 text-white">Salvar nova senha</button><button id="auth-back-login" type="button" class="auth-btn w-full border border-slate-300 text-slate-700">Voltar ao login</button>
-      </div>
-      <p id="auth-message" class="text-sm rounded-lg p-3 bg-slate-50 text-slate-700" role="status" aria-live="polite">Entre para acessar seus registros sincronizados.</p>
-      <p class="text-xs text-slate-500">A conexão do banco é configurada uma única vez na implantação. Seus registros ficam associados à sua conta.</p>
-    </div>
-  </section>
-</div>
+<body class="min-h-screen auth-locked c-body">
+<div id="auth-gate"><main class="c-login" aria-labelledby="auth-title"><div class="c-login__card">
+  <header class="c-login__head"><span class="c-mark"><span data-icon="pill"></span></span><h1 id="auth-title" class="c-login__title">MediControl</h1>
+   <p class="c-login__sub">Medicamentos, rotinas e histórico de tratamentos.</p><p class="c-login__ver">Versão <span data-app-version></span></p></header>
+  <div class="c-login__body">
+   <div id="auth-normal-fields">
+    <div class="c-field"><label class="c-label" for="auth-email">E-mail</label><input id="auth-email" class="c-input" type="email" inputmode="email" autocomplete="username" placeholder="voce@exemplo.com"></div>
+    <div class="c-field"><label class="c-label" for="auth-password">Senha</label><input id="auth-password" class="c-input" type="password" autocomplete="current-password" placeholder="Sua senha"></div>
+    <button id="auth-login" type="button" class="c-btn c-btn--primary c-btn--block">Entrar</button>
+    <div class="c-login__or">ou</div>
+    <button id="auth-google" type="button" class="c-btn c-btn--secondary c-btn--block"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Continuar com Google</button>
+    <div class="c-login__row"><button id="auth-signup" type="button" class="c-btn c-btn--ghost">Criar conta</button><button id="auth-forgot" type="button" class="c-btn c-btn--ghost">Esqueci a senha</button></div>
+   </div>
+   <div id="auth-recovery-fields" class="hidden">
+    <h2 class="c-card__title">Definir nova senha</h2>
+    <div class="c-field"><label class="c-label" for="auth-new-password">Nova senha (mínimo 8 caracteres)</label><input id="auth-new-password" class="c-input" type="password" autocomplete="new-password" minlength="8"></div>
+    <button id="auth-update-password" type="button" class="c-btn c-btn--primary c-btn--block">Salvar nova senha</button>
+    <button id="auth-back-login" type="button" class="c-btn c-btn--ghost c-btn--block" style="margin-top:8px">Voltar ao login</button>
+   </div>
+   <p id="auth-message" class="c-note c-login__msg" role="status" aria-live="polite">Entre para acessar seus registros sincronizados.</p>
+  </div></div></main></div>
 
 <div id="app-shell" class="app-shell">
   <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
   <aside id="sidebar" class="sidebar" aria-label="Menu principal">
-    <div class="sidebar-brand"><span class="brand-ico">💊</span><div><strong>MediControl</strong><small>v<span data-app-version></span></small></div></div>
+    <div class="sidebar-brand"><span class="c-mark"><span data-icon="pill"></span></span><div><strong>MediControl</strong><small>v<span data-app-version></span></small></div></div>
     <nav class="sidebar-nav">
       <p class="sidebar-group">Dia a dia</p>
-      <button type="button" class="nav-item" data-modulo="inicio"><span class="nav-ico" aria-hidden="true">🏠</span>Início</button>
-      <button type="button" class="nav-item" data-modulo="rotinas"><span class="nav-ico" aria-hidden="true">⏰</span>Rotinas</button>
+      <button type="button" class="nav-item" data-modulo="inicio"><span class="nav-ico" data-icon="home"></span>Início</button>
+      <button type="button" class="nav-item" data-modulo="rotinas"><span class="nav-ico" data-icon="clock"></span>Rotinas</button>
       <p class="sidebar-group">Cadastros</p>
-      <button type="button" class="nav-item" data-modulo="medicamentos"><span class="nav-ico" aria-hidden="true">💊</span>Medicamentos</button>
-      <button type="button" class="nav-item" data-modulo="receitas"><span class="nav-ico" aria-hidden="true">🧾</span>Receitas</button>
-      <button type="button" class="nav-item" data-modulo="compras"><span class="nav-ico" aria-hidden="true">🛒</span>Estoque e compras</button>
-      <button type="button" class="nav-item" data-modulo="historico"><span class="nav-ico" aria-hidden="true">📋</span>Histórico</button>
+      <button type="button" class="nav-item" data-modulo="medicamentos"><span class="nav-ico" data-icon="pill"></span>Medicamentos</button>
+      <button type="button" class="nav-item" data-modulo="receitas"><span class="nav-ico" data-icon="list"></span>Receitas</button>
+      <button type="button" class="nav-item" data-modulo="compras"><span class="nav-ico" data-icon="cart"></span>Estoque e compras</button>
+      <button type="button" class="nav-item" data-modulo="historico"><span class="nav-ico" data-icon="calendar"></span>Histórico</button>
       <p class="sidebar-group">Sistema</p>
-      <button type="button" class="nav-item" data-modulo="config"><span class="nav-ico" aria-hidden="true">⚙️</span>Nuvem e configurações</button>
+      <button type="button" class="nav-item" data-modulo="config"><span class="nav-ico" data-icon="settings"></span>Nuvem e configurações</button>
     </nav>
     <div class="sidebar-foot">
-      <button type="button" id="btn-side-sync" class="nav-item">☁️ Sincronizar agora</button>
-      <button type="button" id="btn-side-logout" class="nav-item">🚪 Sair da conta</button>
+      <button type="button" id="btn-side-sync" class="nav-item"><span class="nav-ico" data-icon="cloud"></span>Sincronizar agora</button>
+      <button type="button" id="btn-side-theme" class="nav-item"><span class="nav-ico" data-icon="moon"></span>Tema claro/escuro</button>
+      <button type="button" id="btn-side-logout" class="nav-item"><span class="nav-ico" data-icon="logout"></span>Sair da conta</button>
     </div>
   </aside>
+  <nav class="bottom-nav" aria-label="Navegação rápida">
+    <button type="button" data-modulo="inicio"><span data-icon="home"></span>Início</button>
+    <button type="button" data-modulo="rotinas"><span data-icon="clock"></span>Rotinas</button>
+    <button type="button" data-modulo="medicamentos"><span data-icon="pill"></span>Remédios</button>
+    <button type="button" data-modulo="compras"><span data-icon="cart"></span>Estoque</button>
+    <button type="button" id="btn-bottom-menu"><span data-icon="menu"></span>Mais</button>
+  </nav>
   <div class="app-main">
     <header class="topbar">
-      <button type="button" id="btn-menu-lateral" class="topbar-burger" aria-label="Abrir ou recolher o menu" aria-controls="sidebar">☰</button>
+      <button type="button" id="btn-menu-lateral" class="topbar-burger" aria-label="Abrir ou recolher o menu" aria-controls="sidebar"><span data-icon="menu"></span></button>
       <h1 id="modulo-titulo" class="topbar-title">Início</h1>
       <button id="btn-cloud-status" class="text-xs px-3 py-1.5 rounded-full bg-amber-600 text-white border border-amber-500 font-medium truncate max-w-[210px] flex items-center gap-1 shadow-sm transition-all hover:bg-amber-500" title="Nuvem: data e horário do último salvamento. Clique para sincronizar agora.">
         <span id="cloud-status-icon">☁️</span> <span id="cloud-status-text">Nuvem · aguardando</span>
@@ -540,6 +551,8 @@
 <script src="./js/14-compras.js"></script>
 <script src="./js/15-navegacao.js"></script>
 <script src="./js/pwa.js"></script>
+<script src="../core/js/icons.js?v=1.0.1"></script>
+<script src="./js/16-layout.js"></script>
 <script src="./js/99-main.js"></script>
 </body>
 </html>

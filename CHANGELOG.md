@@ -2,6 +2,14 @@
 
 Reúne os antigos arquivos LEIA-ME (mais recente primeiro). Novas versões: acrescentar no topo.
 
+## v3.3.0 — base comum (15/12/2026)
+- Visual da família de apps (westterj.github.io/core): menu lateral marinho, destaque verde-azulado, fonte Inter, ícones desenhados no lugar dos emojis do menu.
+- Tema escuro (automático pelo celular ou pelo botão no menu).
+- Login no modelo comum.
+- Celular: barra inferior (Início, Rotinas, Remédios, Estoque, Mais).
+- Tailwind sem CDN: as classes usadas estão em css/tw.css, gerado uma vez (abre mais rápido e funciona offline).
+- Nenhuma regra de dados mudou.
+
 ## LEIA-ME-MIGRACAO-IA
 
 ```text

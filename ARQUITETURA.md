@@ -6,7 +6,9 @@ Nunca repita um nome global entre arquivos. Código que roda ao carregar só usa
 | Arquivo | Conteúdo |
 |---|---|
 | `index.html` | Tela de login, menu lateral, views (`#view-*`) e modais |
-| `css/app.css` | Estilos próprios: layout, menu lateral, indicadores |
+| `css/app.css` | Estilos próprios sobre a base comum (`../core/`): menu lateral, barra inferior, indicadores, tema escuro |
+| `css/tw.css` | Classes do Tailwind usadas pelo app, **geradas** (sem CDN). Depois de usar uma classe nova, gere de novo com `core/tools/tailwind` |
+| `js/16-layout.js` | Ícones da base, tema claro/escuro e barra inferior |
 | `js/00-config.js` | `APP_VERSION` |
 | `js/01-base.js` | `$`, `esc`, datas, toast, confirmação, `state`, chaves locais |
 | `js/02-nuvem.js` | Status da nuvem, merge, gravação com checagem de conflito, sessão |
