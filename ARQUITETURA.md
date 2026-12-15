@@ -44,3 +44,6 @@ Mude em `js/00-config.js`, `<title>` do `index.html` e `CACHE_NAME` do `sw.js`; 
 
 ## Histórico
 v3.2.0: estoque e compras (cálculo por rotinas, previsão com último valor e farmácia, tela inicial com semana atual e próxima, notas com leitura por IA, equivalências nota↔medicamento, farmácias), `LISTAS_ESTADO` única para merge/carga/backup/reset. v3.1.0: módulo Receitas, leitura de receita por IA com contagem/Cancelar e modo rápido (a v3.0 caía em 100 s), `receitas` no merge e no backup. v3.0.0: menu lateral, código dividido em módulos e CSS, indicadores no Início, `verificar.py`. Removido código morto (token Drive/OneDrive, modal de conflito antigo). v2.5.0: rotinas a cada X horas/dias e data de término.
+
+## Backend
+Os scripts SQL e a função de IA ficam no repositório privado `nutri-apps-backend` (pasta `supabase/`). Mudanças no banco: nova migração lá.
