@@ -3,7 +3,7 @@
 
 // --- Autenticação de entrada semelhante ao Nutri-Bio ---
 const authMessage = $('#auth-message');
-function setAuthMessage(message,kind='info') { if(!authMessage)return; authMessage.textContent=message; authMessage.className='text-sm rounded-lg p-3 '+(kind==='error'?'bg-red-50 text-red-800':kind==='success'?'bg-emerald-50 text-emerald-800':'bg-slate-50 text-slate-700'); }
+function setAuthMessage(message,kind='info') { if(!authMessage)return; authMessage.textContent=message; authMessage.className='c-note c-login__msg'+(kind==='error'?' c-note--danger':kind==='success'?' c-note--ok':''); }
 function lockApp(){ document.body.classList.add('auth-locked'); $('#auth-gate').setAttribute('aria-hidden','false'); }
 function unlockApp(){ document.body.classList.remove('auth-locked'); $('#auth-gate').setAttribute('aria-hidden','true'); }
 function setAuthBusy(busy){ ['auth-login','auth-google','auth-signup','auth-forgot','auth-update-password'].forEach(id=>{const el=$('#'+id);if(el)el.disabled=busy;}); }
