@@ -1,5 +1,10 @@
 # MediControl — histórico de versões
 
+## v3.3.1 — 17/12/2026
+- "Sair" desconecta só este navegador (scope local). Antes, sair derrubava a sessão em todos os aparelhos.
+- Trocar a senha continua desconectando todos os aparelhos, por segurança.
+- O uso da IA passa a ser registrado pela função no servidor (tabela ai_eventos).
+
 Reúne os antigos arquivos LEIA-ME (mais recente primeiro). Novas versões: acrescentar no topo.
 
 ## v3.3.0 — base comum (15/12/2026)
