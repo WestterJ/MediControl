@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#003a70">
-<meta name="description" content="MediControl v3.3.1: medicamentos, rotinas, histórico de tratamentos e leitura de receitas por IA.">
+<meta name="description" content="MediControl v3.4.0: medicamentos, rotinas, histórico de tratamentos e leitura de receitas por IA.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-<title>MediControl v3.3.1 — Medicamentos & Rotinas</title>
+<title>MediControl v3.4.0 — Medicamentos & Rotinas</title>
 <script src="./supabase-config.js"></script>
 <script>/* tema antes de pintar: claro, escuro ou automático; html.is-dark guia as cores do Tailwind */
 (function(){const r=document.documentElement;let t=null;try{t=localStorage.getItem('core.theme')}catch(e){}if(t==='dark'||t==='light')r.setAttribute('data-theme',t);
@@ -16,10 +16,10 @@ const mq=matchMedia('(prefers-color-scheme: dark)');const up=()=>{const a=r.getA
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../core/css/tokens.css?v=1.0.1">
-<link rel="stylesheet" href="../core/css/components.css?v=1.0.1">
-<link rel="stylesheet" href="./css/tw.css?v=3.3.1">
+<link rel="stylesheet" href="../core/css/components.css?v=1.2.1">
+<link rel="stylesheet" href="./css/tw.css?v=3.4.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<link rel="stylesheet" href="./css/app.css?v=3.3.1">
+<link rel="stylesheet" href="./css/app.css?v=3.4.0">
 </head>
 <body class="min-h-screen auth-locked c-body">
 <div id="auth-gate"><main class="c-login" aria-labelledby="auth-title"><div class="c-login__card">
@@ -323,6 +323,12 @@ const mq=matchMedia('(prefers-color-scheme: dark)');const up=()=>{const a=r.getA
         <button id="btn-exportar-json" type="button" class="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-semibold">⬇️ Exportar backup (JSON)</button>
         <button id="btn-importar-json" type="button" class="px-4 py-2.5 bg-sky-700 hover:bg-sky-800 text-white rounded-xl text-sm font-semibold">⬆️ Importar backup (JSON)</button>
         <button id="btn-resetar" type="button" class="px-4 py-2.5 border border-red-300 text-red-700 hover:bg-red-50 rounded-xl text-sm font-semibold">⚠️ Apagar todos os dados</button>
+        <button id="btn-versoes" type="button" class="px-4 py-2.5 border border-slate-300 hover:bg-slate-50 rounded-xl text-sm font-semibold">🕘 Versões guardadas na nuvem</button>
+      </div>
+      <div id="versoes-box" class="hidden border-t border-slate-200 pt-3 space-y-2">
+        <h3 class="font-bold text-slate-800">Versões guardadas na nuvem</h3>
+        <p class="text-xs text-slate-600">O backup automático guarda uma cópia a cada 6 horas de uso e sempre que os dados diminuem muito de uma vez. As cópias ficam 30 dias. Restaurar guarda antes a versão atual, então dá para desfazer.</p>
+        <div id="versoes-lista" class="space-y-2"></div>
       </div>
       <input type="file" id="file-input-json" accept=".json" class="hidden">
     </div>
@@ -552,7 +558,9 @@ const mq=matchMedia('(prefers-color-scheme: dark)');const up=()=>{const a=r.getA
 <script src="./js/15-navegacao.js"></script>
 <script src="./js/pwa.js"></script>
 <script src="../core/js/icons.js?v=1.0.1"></script>
+<script src="../core/js/dialogs.js?v=1.2.0"></script>
 <script src="./js/16-layout.js"></script>
+<script src="./js/17-versoes.js"></script>
 <script src="./js/99-main.js"></script>
 </body>
 </html>
