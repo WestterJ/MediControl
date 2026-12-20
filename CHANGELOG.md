@@ -1,5 +1,8 @@
 # MediControl — histórico de versões
 
+## v3.4.2 — 20/12/2026
+- Senha nova com no mínimo 8 caracteres (cadastro e troca de senha). Quem já tem senha de 6 continua entrando normalmente.
+
 ## v3.4.1 — 19/12/2026
 - Acessibilidade: selo da nuvem em laranja mais escuro (texto branco com 5:1 de contraste), títulos do menu lateral mais legíveis, texto secundário com contraste AA, "Livre" legível no tema escuro.
 
