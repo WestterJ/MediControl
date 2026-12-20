@@ -1,5 +1,8 @@
 # MediControl — histórico de versões
 
+## v3.4.3 — 20/12/2026
+- Restaurar uma versão ficou mais seguro: a marca de restauração passa a ser gravada pelo banco no mesmo passo da restauração (antes havia um intervalo de cerca de 1 segundo em que outro aparelho podia somar os dados dele à versão restaurada).
+
 ## v3.4.2 — 20/12/2026
 - Senha nova com no mínimo 8 caracteres (cadastro e troca de senha). Quem já tem senha de 6 continua entrando normalmente.
 

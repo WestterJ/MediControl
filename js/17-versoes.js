@@ -56,7 +56,9 @@ async function restaurarVersao(id) {
     const { data, error } = await supabaseClient.rpc('dados_versoes_restaurar', { p_app: 'medi', p_id: Number(id) });
     if (error) throw error;
     const d = data.data || {};
-    const novo = { removidos: d.removidos || {}, restauradoEm: new Date().toISOString() };
+    // 3.4.3: o banco já grava a marca junto com a versão; se o relógio deste aparelho estiver adiantado, vale a maior.
+    const agora = new Date().toISOString(), doBanco = String(d.restauradoEm || '');
+    const novo = { removidos: d.removidos || {}, restauradoEm: doBanco > agora ? doBanco : agora };
     LISTAS_ESTADO.forEach(k => { novo[k] = Array.isArray(d[k]) ? d[k] : []; });
     state = novo;
     supabaseLastUpdatedAt = data.updated_at;
