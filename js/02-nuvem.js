@@ -36,7 +36,7 @@ function updateCloudStatusPill() {
     icon.textContent = "☁️"; text.textContent = "Nuvem · " + when;
     pill.title = "Último registro gravado na nuvem: " + when + ".";
   } else {
-    pill.className = "text-xs px-3 py-1.5 rounded-full bg-amber-600 text-white border border-amber-500 font-medium truncate max-w-[260px] flex items-center gap-1 shadow-sm transition-all hover:bg-amber-500";
+    pill.className = "text-xs px-3 py-1.5 rounded-full bg-amber-700 text-white border border-amber-500 font-medium truncate max-w-[260px] flex items-center gap-1 shadow-sm transition-all hover:bg-amber-500";
     icon.textContent = "☁️"; text.textContent = "Nuvem · não conectado";
     pill.title = "Dados ainda não sincronizados com a nuvem. Clique para abrir a configuração.";
   }

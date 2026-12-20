@@ -95,12 +95,12 @@ function refreshDashboard() {
     
     const medsDay = getMedicamentosDoDia(dStr);
     let dots = medsDay.map(m => `<div class="text-xs truncate bg-indigo-50 text-indigo-700 mb-1 px-1.5 py-0.5 rounded border border-indigo-100" title="${m.medObj.nome}">${formatarHora(m.horario)} ${m.medObj.nome}</div>`).join('');
-    if(medsDay.length===0) dots = `<div class="text-xs text-slate-400 italic mt-2">Livre</div>`;
+    if(medsDay.length===0) dots = `<div class="text-xs text-slate-500 italic mt-2">Livre</div>`;
 
     const isToday = i===0;
     gridHTML += `
       <div class="w-36 shrink-0 bg-white border ${isToday?'border-emerald-300':'border-slate-200'} rounded-xl p-3 flex flex-col shadow-sm">
-        <div class="text-xs font-bold ${isToday?'text-emerald-600':'text-slate-500'} mb-1">${diaTxt}</div>
+        <div class="text-xs font-bold ${isToday?'text-emerald-700':'text-slate-500'} mb-1">${diaTxt}</div>
         <div class="text-sm font-bold text-slate-800 border-b pb-2 mb-2">${d.getDate()}/${(d.getMonth()+1).toString().padStart(2,'0')}</div>
         <div class="flex-1 overflow-y-auto max-h-32">
           ${dots}

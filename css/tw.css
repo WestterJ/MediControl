@@ -606,6 +606,9 @@
   .bg-amber-600 {
     background-color: var(--color-amber-600);
   }
+  .bg-amber-700 {
+    background-color: var(--color-amber-700);
+  }
   .bg-blue-100 {
     background-color: var(--color-blue-100);
   }
@@ -838,9 +841,6 @@
   }
   .text-blue-800 {
     color: var(--color-blue-800);
-  }
-  .text-emerald-600 {
-    color: var(--color-emerald-600);
   }
   .text-emerald-700 {
     color: var(--color-emerald-700);

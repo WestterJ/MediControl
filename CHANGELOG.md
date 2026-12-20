@@ -1,5 +1,8 @@
 # MediControl — histórico de versões
 
+## v3.4.1 — 19/12/2026
+- Acessibilidade: selo da nuvem em laranja mais escuro (texto branco com 5:1 de contraste), títulos do menu lateral mais legíveis, texto secundário com contraste AA, "Livre" legível no tema escuro.
+
 ## v3.4.0 — 19/12/2026
 - Configurações > Backup e dados: "Versões guardadas na nuvem", com as cópias do backup automático (medicamentos, rotinas, doses, receitas e compras), a diferença para a versão atual e um botão Restaurar.
 - A versão restaurada leva a marca restauradoEm. Nos outros aparelhos ela substitui os dados locais (em vez de ser mesclada), para os itens removidos pela restauração não voltarem.
