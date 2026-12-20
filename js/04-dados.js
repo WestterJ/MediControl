@@ -8,6 +8,7 @@ function loadLocalData() {
       const parsed = JSON.parse(saved);
       LISTAS_ESTADO.forEach(k => { state[k] = parsed[k] || []; });
       state.removidos = parsed.removidos || {};
+      if (parsed.restauradoEm) state.restauradoEm = parsed.restauradoEm; // v3.4.0: marca da última restauração
     }
   } catch(e) {}
   updateCloudStatusPill();

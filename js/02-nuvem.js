@@ -113,7 +113,22 @@ function mergeStates(a, b) {
   };
   const out = { removidos: rem };
   LISTAS_ESTADO.forEach(k => { out[k] = lista(a[k], b[k]); });
+  const ra = String(a.restauradoEm || ''), rb = String(b.restauradoEm || '');
+  if (ra || rb) out.restauradoEm = ra > rb ? ra : rb;
   return out;
+}
+
+// v3.4.0: versão restaurada (backup) vence. Se a nuvem traz uma restauração mais nova que a deste aparelho,
+// os dados locais são substituídos em vez de mesclados (senão os itens removidos pela restauração voltariam).
+function combinarComRemoto(local, remoto) {
+  remoto = remoto || {};
+  const rr = String(remoto.restauradoEm || ''), rl = String((local || {}).restauradoEm || '');
+  if (rr && rr > rl) {
+    const out = { removidos: remoto.removidos || {}, restauradoEm: rr };
+    LISTAS_ESTADO.forEach(k => { out[k] = Array.isArray(remoto[k]) ? remoto[k] : []; });
+    return out;
+  }
+  return mergeStates(local, remoto);
 }
 
 // Grava só se a nuvem ainda está na versão que lemos; se outro aparelho gravou antes, mescla e tenta de novo.
@@ -125,7 +140,7 @@ async function gravarRemoto() {
       if (r.error) throw r.error;
       if (r.data && r.data.length) { supabaseLastUpdatedAt = r.data[0].updated_at; setCloudSavedAt(agora); return; }
       const remoto = await supabaseReadRemote();
-      if (remoto && remoto.data) { state = mergeStates(state, remoto.data); supabaseLastUpdatedAt = remoto.updated_at; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); refreshAll(); }
+      if (remoto && remoto.data) { state = combinarComRemoto(state, remoto.data); supabaseLastUpdatedAt = remoto.updated_at; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); refreshAll(); }
       else supabaseLastUpdatedAt = null;
     } else {
       const r = await supabaseClient.from('medication_data').upsert({user_id:supabaseUser.id, data:state, updated_at:agora},{onConflict:'user_id'}).select('updated_at');
@@ -160,7 +175,7 @@ async function applySupabaseSession(session, initial=false) {
     const remote=await supabaseReadRemote();
     if(remote && remote.data) {
       if(remote.updated_at) setCloudSavedAt(remote.updated_at);
-      state = mergeStates(state, remote.data);
+      state = combinarComRemoto(state, remote.data);
       supabaseLastUpdatedAt = remote.updated_at || null;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       refreshAll();

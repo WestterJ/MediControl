@@ -1,5 +1,10 @@
 # MediControl — histórico de versões
 
+## v3.4.0 — 19/12/2026
+- Configurações > Backup e dados: "Versões guardadas na nuvem", com as cópias do backup automático (medicamentos, rotinas, doses, receitas e compras), a diferença para a versão atual e um botão Restaurar.
+- A versão restaurada leva a marca restauradoEm. Nos outros aparelhos ela substitui os dados locais (em vez de ser mesclada), para os itens removidos pela restauração não voltarem.
+- Restaurar guarda antes a versão atual ("Antes de uma restauração"), então pode ser desfeito.
+
 ## v3.3.1 — 17/12/2026
 - "Sair" desconecta só este navegador (scope local). Antes, sair derrubava a sessão em todos os aparelhos.
 - Trocar a senha continua desconectando todos os aparelhos, por segurança.
