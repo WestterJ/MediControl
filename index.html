@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#003a70">
-<meta name="description" content="MediControl v3.4.4: medicamentos, rotinas, histórico de tratamentos e leitura de receitas por IA.">
+<meta name="description" content="MediControl v3.5.0: medicamentos, rotinas, histórico de tratamentos e leitura de receitas por IA.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-<title>MediControl v3.4.4 — Medicamentos & Rotinas</title>
+<title>MediControl v3.5.0 — Medicamentos & Rotinas</title>
 <script src="./supabase-config.js"></script>
 <script>/* tema antes de pintar: claro, escuro ou automático; html.is-dark guia as cores do Tailwind */
 (function(){const r=document.documentElement;let t=null;try{t=localStorage.getItem('core.theme')}catch(e){}if(t==='dark'||t==='light')r.setAttribute('data-theme',t);
@@ -17,9 +17,9 @@ const mq=matchMedia('(prefers-color-scheme: dark)');const up=()=>{const a=r.getA
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../core/css/tokens.css?v=1.3.1">
 <link rel="stylesheet" href="../core/css/components.css?v=1.3.1">
-<link rel="stylesheet" href="./css/tw.css?v=3.4.4">
+<link rel="stylesheet" href="./css/tw.css?v=3.5.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<link rel="stylesheet" href="./css/app.css?v=3.4.4">
+<link rel="stylesheet" href="./css/app.css?v=3.5.0">
 </head>
 <body class="min-h-screen auth-locked c-body">
 <div id="auth-gate"><main class="c-login" aria-labelledby="auth-title"><div class="c-login__card">
@@ -311,10 +311,11 @@ const mq=matchMedia('(prefers-color-scheme: dark)');const up=()=>{const a=r.getA
       <div class="flex flex-wrap gap-2">
         <button type="button" id="btn-enable-notifications" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-semibold">🔔 Ativar notificações</button>
         <button type="button" id="btn-test-notification" class="px-4 py-2.5 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl text-sm font-semibold">Enviar notificação de teste</button>
+        <button type="button" id="btn-test-push" class="px-4 py-2.5 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl text-sm font-semibold">Testar alerta com o app fechado</button>
       </div>
       <p id="notification-status" class="text-sm font-medium text-slate-700">Verificando suporte do navegador...</p>
-      <p class="text-xs text-slate-500 mt-1">Os avisos aparecem enquanto o app estiver aberto ou em segundo plano. O navegador pode suspender o app e atrasar ou impedir o lembrete; para doses importantes, use também um alarme do celular.</p>
-      <p class="text-xs text-slate-500">Importante: para alertar no horário, mantenha o MediControl aberto ou minimizado. Se o navegador/app for fechado, o celular reiniciado ou o sistema suspender a página, o aviso pode não ser entregue. Notificação garantida com o app fechado exige uma versão PWA com serviço de notificações push.</p>
+      <p id="push-status" class="text-sm font-medium text-slate-700">Alertas com o app fechado: verificando…</p>
+      <p class="text-xs text-slate-500 mt-1">Com a conta conectada, o alerta é enviado pela nuvem no horário de cada dose, mesmo com o app fechado ou a tela apagada, desde que o celular tenha internet. Doses já marcadas como tomadas não são avisadas. No iPhone, o app precisa estar instalado na tela inicial.</p>
     </div>
     <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
       <h2 class="text-lg font-bold text-slate-800">💾 Backup e dados</h2>

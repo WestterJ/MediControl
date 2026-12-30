@@ -5,6 +5,10 @@
 const NOTIF_ENABLED_KEY = 'med_notifications_enabled_v1';
 const NOTIF_SENT_KEY = 'med_notifications_sent_v1';
 let notificationTimer = null;
+// 3.5.0: alertas com o app fechado. A chave pública identifica o MediControl para o serviço de push do navegador;
+// a chave privada correspondente fica só na função "lembretes" do Supabase.
+const VAPID_PUBLICA = 'BCxPBksgrf2OB8UlUA6McQwvq3VGOsuAiLTRDNsfLbmtbwtvGYUpsLM9MWddwW2v7BA_zDzUgbUYe2zvC2Cga-U';
+const PUSH_OK_KEY = 'med_push_inscrito_v1';
 
 function localDateString(date = new Date()) {
   const y = date.getFullYear();
@@ -54,7 +58,8 @@ async function enableMedicationNotifications() {
     localStorage.setItem(NOTIF_ENABLED_KEY, 'true');
     updateNotificationStatus();
     checkMedicationNotifications();
-    showToast('Lembretes ativados neste dispositivo.');
+    const nuvem = await inscreverAlertasNaNuvem();
+    showToast(nuvem ? 'Lembretes ativados neste dispositivo, inclusive com o app fechado.' : 'Lembretes ativados neste dispositivo (só com o app aberto).');
   } catch (err) {
     showToast('Não foi possível ativar notificações: ' + (err.message || 'erro do navegador'));
   }
@@ -104,6 +109,7 @@ function checkMedicationNotifications() {
 }
 
 $('#btn-enable-notifications').onclick = enableMedicationNotifications;
+$('#btn-test-push').onclick = testarAlertaNaNuvem;
 $('#btn-test-notification').onclick = () => {
   if (!('Notification' in window) || Notification.permission !== 'granted') {
     showToast('Primeiro toque em “Ativar notificações” e permita o acesso.');
@@ -113,8 +119,54 @@ $('#btn-test-notification').onclick = () => {
   showToast('Notificação de teste enviada.');
 };
 
+// Inscreve este aparelho para receber alertas da nuvem com o app fechado. Precisa: permissão concedida,
+// suporte a push e estar conectado à conta (o alerta usa os dados da nuvem). Retorna true se ficou inscrito.
+function base64ParaBytes(b64) {
+  const s = (b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/');
+  return Uint8Array.from(atob(s), c => c.charCodeAt(0));
+}
+function tipoAparelho() {
+  const ua = navigator.userAgent || '';
+  return /Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iPhone/iPad' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'Mac' : 'Outro';
+}
+async function inscreverAlertasNaNuvem() {
+  const st = $('#push-status');
+  const msg = t => { if (st) st.textContent = t; };
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) { msg('Alertas com o app fechado: este navegador não oferece suporte. No iPhone, instale o app na tela inicial.'); return false; }
+  if (!('Notification' in window) || Notification.permission !== 'granted' || localStorage.getItem(NOTIF_ENABLED_KEY) !== 'true') { msg('Alertas com o app fechado: ative as notificações acima.'); return false; }
+  if (!supabaseClient || !supabaseUser) { msg('Alertas com o app fechado: entre na sua conta para ativar.'); return false; }
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64ParaBytes(VAPID_PUBLICA) });
+    const j = sub.toJSON();
+    const { error } = await supabaseClient.rpc('push_registrar', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_aparelho: tipoAparelho(), p_app: 'medi' });
+    if (error) throw error;
+    localStorage.setItem(PUSH_OK_KEY, new Date().toISOString());
+    msg('✅ Alertas com o app fechado ativos neste aparelho (enviados pela nuvem no horário de cada dose).');
+    return true;
+  } catch (err) {
+    console.warn('Inscrição de push falhou:', err);
+    msg('Alertas com o app fechado: não foi possível ativar (' + (err.message || 'erro do navegador') + '). Os avisos com o app aberto continuam.');
+    return false;
+  }
+}
+// Chamada ao entrar na conta e na abertura do app: renova a inscrição (o navegador pode trocá-la).
+function sincronizarAlertasNaNuvem() { if (localStorage.getItem(NOTIF_ENABLED_KEY) === 'true') inscreverAlertasNaNuvem(); }
+
+async function testarAlertaNaNuvem() {
+  if (!supabaseClient || !supabaseUser) { showToast('Entre na sua conta para testar o alerta pela nuvem.'); return; }
+  if (!(await inscreverAlertasNaNuvem())) { showToast('Ative as notificações neste aparelho primeiro.'); return; }
+  try {
+    const { data, error } = await supabaseClient.functions.invoke('lembretes', { body: { acao: 'teste' } });
+    if (error) throw error;
+    showToast(data && data.ok ? 'Alerta enviado pela nuvem. Se quiser, feche o app: ele chega em instantes.' : 'Não foi possível enviar: ' + ((data && data.erro) || 'erro'));
+  } catch (err) { showToast('Não foi possível enviar o teste: ' + (err.message || 'erro')); }
+}
+
 function startMedicationNotificationChecks() {
   updateNotificationStatus();
+  if (!supabaseUser) inscreverAlertasNaNuvem(); // mostra o estado; ao entrar na conta, sincronizarAlertasNaNuvem() renova
   if (notificationTimer) clearInterval(notificationTimer);
   checkMedicationNotifications();
   notificationTimer = setInterval(checkMedicationNotifications, 15000);

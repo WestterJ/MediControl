@@ -171,6 +171,7 @@ async function applySupabaseSession(session, initial=false) {
   if(!supabaseUser) { if(cloudProvider==='supabase') cloudProvider='local'; lockApp(); updateCloudStatusPill(); return; }
   unlockApp();
   cloudProvider='supabase'; localStorage.setItem('med_cloud_provider','supabase'); updateCloudStatusPill();
+  if (typeof sincronizarAlertasNaNuvem === 'function') sincronizarAlertasNaNuvem(); // 3.5.0: alertas com o app fechado
   try {
     const remote=await supabaseReadRemote();
     if(remote && remote.data) {

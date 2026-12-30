@@ -1,5 +1,10 @@
 # MediControl — histórico de versões
 
+## v3.5.0 — 30/12/2026
+- Alertas com o app fechado: com a conta conectada e as notificações ativadas, o aparelho se inscreve na nuvem e a função "lembretes" do Supabase envia o alerta no horário de cada dose (verifica a cada minuto), mesmo com o app fechado ou a tela apagada. Doses já marcadas como tomadas não são avisadas; cada dose é avisada uma vez.
+- Novo botão "Testar alerta com o app fechado" em Configurações > Lembretes.
+- Os avisos com o app aberto continuam; quando os dois chegam, o celular mostra um só (mesma identificação).
+
 ## v3.4.4 — 30/12/2026
 - Celular: os botões Rotinas, Remédios e Estoque da barra inferior paravam de responder depois de qualquer aviso (por exemplo, "Sincronizando…"). O aviso sumia da vista mas continuava invisível por cima da barra, captando os toques. Agora o aviso nunca capta toques e aparece acima da barra.
 
