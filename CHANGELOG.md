@@ -1,5 +1,8 @@
 # MediControl — histórico de versões
 
+## v3.4.4 — 30/12/2026
+- Celular: os botões Rotinas, Remédios e Estoque da barra inferior paravam de responder depois de qualquer aviso (por exemplo, "Sincronizando…"). O aviso sumia da vista mas continuava invisível por cima da barra, captando os toques. Agora o aviso nunca capta toques e aparece acima da barra.
+
 ## v3.4.3 — 20/12/2026
 - Restaurar uma versão ficou mais seguro: a marca de restauração passa a ser gravada pelo banco no mesmo passo da restauração (antes havia um intervalo de cerca de 1 segundo em que outro aparelho podia somar os dados dele à versão restaurada).
 

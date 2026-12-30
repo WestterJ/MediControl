@@ -24,12 +24,14 @@ const diaDaSemana = (dataStr) => new Date(dataStr + "T00:00:00").getDay();
 const formatarHora = hora => hora.substring(0, 5);
 
 // Sistema de Mensagens
+// 3.4.4: o aviso nunca capta toques (pointer-events-none). Antes, depois de sumir, ele continuava invisível
+// por cima da barra inferior do celular e bloqueava Rotinas, Remédios e Estoque.
 function showToast(msg, isSync = false) {
   const t = $('#toast');
   t.innerHTML = isSync ? `🔄 <strong>Sincronizando:</strong> ${msg}` : msg;
   t.className = isSync 
-    ? "fixed bottom-6 left-1/2 -translate-x-1/2 bg-blue-600 text-white px-5 py-3 rounded-xl shadow-2xl opacity-100 transition duration-300 z-50 text-sm border border-blue-400"
-    : "fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl opacity-100 transition duration-300 z-50 text-sm";
+    ? "fixed bottom-6 left-1/2 -translate-x-1/2 bg-blue-600 text-white px-5 py-3 rounded-xl shadow-2xl opacity-100 transition duration-300 z-50 text-sm border border-blue-400 pointer-events-none"
+    : "fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl opacity-100 transition duration-300 z-50 text-sm pointer-events-none";
   
   clearTimeout(showToast._timer);
   showToast._timer = setTimeout(() => {
